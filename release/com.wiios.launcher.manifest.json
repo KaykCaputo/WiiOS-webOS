@@ -1,14 +1,14 @@
 {
   "id": "com.wiios.launcher",
-  "version": "0.3.42",
+  "version": "0.3.43",
   "type": "web",
   "title": "WiiOS",
   "appDescription": "A customizable channel launcher for LG webOS TVs.",
-  "iconUri": "https://raw.githubusercontent.com/KaykCaputo/WiiOS-webOS/a86a895483348fb2329a7a1d48b6f1c8a00f26a5/icon.png",
+  "iconUri": "https://raw.githubusercontent.com/KaykCaputo/WiiOS-webOS/76de6cf41a42a09933a657e7952bf5037e67400f/icon.png",
   "sourceUrl": "https://github.com/KaykCaputo/WiiOS-webOS",
   "rootRequired": false,
-  "ipkUrl": "com.wiios.launcher_0.3.42_all.ipk",
+  "ipkUrl": "com.wiios.launcher_0.3.43_all.ipk",
   "ipkHash": {
-    "sha256": "1c3aac04badf5fcfcd271bfa572db0732639d8370f2bf7ecbe28b5f9cf92e3ed"
+    "sha256": "972d632de9f376dab8f83b9a07aa49b3a717bc3460dabe0d57b09002bced8008"
   }
 }
