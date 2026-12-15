@@ -40,7 +40,7 @@ On a rooted TV, use `--transport root-ssh --user root --port 22` with the same I
 
 ## Install from Homebrew Channel
 
-The catalog listing is pending. Once it is available, open [Homebrew Channel](https://repo.webosbrew.org/) on the TV, look for **WiiOS** under **Launchers**, select **Install**, then open WiiOS from the TV's app list. Until then, use the IPK steps above.
+Open Homebrew Channel on your TV, find [WiiOS](https://repo.webosbrew.org/apps/com.wiios.launcher/) under **Launchers**, and select **Install**. Then open WiiOS from the TV's app list.
 
 ## Set WiiOS as Home with Home Chooser
 
@@ -56,7 +56,7 @@ For the device-specific QML integration, see the [observed compatibility and rec
 
 Open **Wii Options → App Library → Refresh Library**. Select an app to assign it to a channel or use **Add Missing Apps to Empty Channels**. Previously discovered apps stay available during service outages.
 
-With catalog permission, Home Chooser can supply the app list and icons without TV pairing or the TV helper. The published WiiOS 0.3.42 IPK lacks this permission. If you installed WiiOS first, open Home Chooser once, then install a WiiOS build that declares `org.webosbrew.homechooser.applications` and refresh the library.
+Starting with WiiOS 0.3.43, Home Chooser can supply the app list and icons without TV pairing or the TV helper. Open Home Chooser once before installing or updating WiiOS so it can grant catalog access. If you installed WiiOS first, open Home Chooser, reinstall WiiOS 0.3.43 or later, then refresh the library.
 
 If Home Chooser is unavailable and Luna is restricted, try **Wii Options → TV Pairing for App Catalog** and confirm the pairing on the TV.
 
