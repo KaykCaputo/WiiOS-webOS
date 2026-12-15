@@ -351,6 +351,48 @@ test('dark mode toggles in place and persists across launches',()=>{
     } finally {b.close();}
   } finally {a.close();}
 });
+test('clock format toggles in place and persists across launches',()=>{
+  const a=app();
+  try {
+    a.key(83);
+    a.key(40);
+    assert.equal(a.d.activeElement.id,'clock-choice');
+    a.d.activeElement.click();
+    assert.equal(a.d.activeElement.id,'clock-choice');
+    assert.equal(a.d.getElementById('clock-format').textContent,'12-hour');
+    const preferences={'wiios.clock':a.w.localStorage.getItem('wiios.clock')};
+    assert.equal(preferences['wiios.clock'],'12');
+    const b=app({preferences});
+    try {
+      assert.match(b.d.getElementById('clock').textContent,/^[AP]M$/);
+    } finally {b.close();}
+  } finally {a.close();}
+});
+test('clock switches immediately and handles midnight, noon and AM/PM changes',()=>{
+  const a=app();
+  try {
+    let hour=0;
+    a.w.Date=class extends Date {constructor(){super(2026,0,1,hour,5);}};
+    const tick=a.intervals.find(i=>i.ms===10000).fn;
+    const clock=a.d.getElementById('clock');
+    tick();
+    assert.equal(clock.getAttribute('aria-label'),'00:05');
+    a.key(83);
+    const toggle=a.d.getElementById('clock-choice');
+    toggle.click();
+    assert.equal(clock.getAttribute('aria-label'),'12:05 AM');
+    for(const [h,label] of [[12,'12:05 PM'],[1,'1:05 AM'],[13,'1:05 PM'],[23,'11:05 PM']]) {
+      hour=h;
+      tick();
+      assert.equal(clock.getAttribute('aria-label'),label);
+      assert.equal(clock.querySelector('text').textContent,label.slice(-2));
+    }
+    toggle.click();
+    assert.equal(clock.getAttribute('aria-label'),'23:05');
+    assert.equal(clock.querySelector('text'),null);
+    assert.equal(a.w.localStorage.getItem('wiios.clock'),'24');
+  } finally {a.close();}
+});
 test('clock retains its SVG within the same minute',()=>{
   const a=app();
   try {

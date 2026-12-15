@@ -24,7 +24,7 @@
   var thumbnailTimer = null, thumbnailBusy = false, thumbnailReady = null, thumbnailDraw = null, artScale = 1;
   var lastGridInput = 0, libraryTimer = null, lastRefresh = 0;
   var artworkTimer = null, pendingArtwork = false, pendingIcons = false, fetchingIcons = false;
-  var lastClock = '', lastDate = '', darkMode = false;
+  var lastClock = '', lastDate = '', darkMode = false, twelveHour = false;
   var lastWidth = 0, lastHeight = 0;
   var footerControls = ['settings', 'audio-settings', 'apps'];
   function $(id) { return document.getElementById(id); }
@@ -634,6 +634,7 @@
   function settings() {
     var uiVersion = typeof window.WIIOS_VERSION === 'string' ? window.WIIOS_VERSION : 'development';
     var markup = '<button class="option display-choice" id="dark-mode-choice" aria-pressed="' + darkMode + '">Dark Mode<span class="mode-switch" aria-hidden="true"></span></button>' +
+      '<button class="option display-choice" id="clock-choice">Clock Format<span id="clock-format">' + (twelveHour ? '12-hour' : '24-hour') + '</span></button>' +
       option('edit-choice', 'Edit Channel', channels[selected].name) + option('move-choice', 'Move Channel') +
       option('image-choice', 'Change Channel Image', 'Cycle through images from this TV') +
       option('library-choice', 'App Library') + option('ssap-choice', 'TV Pairing for App Catalog', window.WiiSSAP && window.WiiSSAP.configured() ? 'Connected to ' + window.WiiSSAP.address() : 'Optional pairing when Luna is restricted') + option('audio-choice', 'Music & Sounds') +
@@ -649,6 +650,12 @@
       $('stage').classList.toggle('dark-mode', darkMode);
       this.setAttribute('aria-pressed', String(darkMode));
       saveDisplaySetting('wiios.theme', darkMode ? 'dark' : 'light');
+    };
+    $('clock-choice').onclick = function () {
+      twelveHour = !twelveHour;
+      $('clock-format').textContent = twelveHour ? '12-hour' : '24-hour';
+      clock();
+      saveDisplaySetting('wiios.clock', twelveHour ? '12' : '24');
     };
     $('edit-choice').onclick = edit; $('move-choice').onclick = beginMove;
     $('image-choice').disabled = !channels[selected].id || !resolveAppImage(channels[selected].id) || !resolveAppImage(channels[selected].id).choices.length;
@@ -819,21 +826,27 @@
       Sound.importFile(key, this.files[0], function (error) { toast(error || 'Audio loaded for this session.'); if (!error) Sound.effect(key); });
     }; });
   }
-  function clockFace(digits) {
+  function clockFace(digits, period) {
     var segments = ['1111110', '0110000', '1101101', '1111001', '0110011', '1011011', '1011111', '1110000', '1111111', '1111011'];
     var shapes = ['7,1 33,1 38,5 33,9 7,9 2,5', '35,11 40,6 40,29 36,33 32,29 32,15', '36,35 40,39 40,62 35,67 32,62 32,39', '7,63 31,63 36,68 31,72 7,72 2,68', '1,39 5,35 9,39 9,62 5,67 1,62', '1,6 5,11 9,15 9,29 5,33 1,29', '8,32 32,32 36,36 32,40 8,40 4,36'];
-    var svg = '<svg viewBox="0 0 225 76" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor">';
-    for (var i = 0; i < 4; i++) {
+    var first = digits.length === 3 ? 1 : 0;
+    var left = first * 48, width = (period ? 264 : 225) - left;
+    var svg = '<svg viewBox="' + left + ' 0 ' + width + ' 76" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor">';
+    for (var i = first; i < 4; i++) {
       svg += '<g transform="translate(' + (i * 48 + (i > 1 ? 22 : 0)) + ',0)">';
-      for (var s = 0; s < 7; s++) if (segments[Number(digits[i])][s] === '1') svg += '<polygon points="' + shapes[s] + '"/>';
+      for (var s = 0; s < 7; s++) if (segments[Number(digits[i - first])][s] === '1') svg += '<polygon points="' + shapes[s] + '"/>';
       svg += '</g>';
     }
+    if (period) svg += '<text x="219" y="71" font-size="26" font-weight="bold">' + period + '</text>';
     return svg + '<circle cx="104" cy="24" r="4"/><circle cx="104" cy="50" r="4"/></g></svg>';
   }
   function clock() {
-    var date = new Date(), hours = ('0' + date.getHours()).slice(-2), minutes = ('0' + date.getMinutes()).slice(-2), digits = hours + minutes;
-    if (digits !== lastClock) {
-      $('clock').innerHTML = clockFace(digits); $('clock').setAttribute('aria-label', hours + ':' + minutes); lastClock = digits;
+    var date = new Date(), hour = date.getHours(), minutes = ('0' + date.getMinutes()).slice(-2);
+    var hours = twelveHour ? String(hour % 12 || 12) : ('0' + hour).slice(-2);
+    var period = twelveHour ? (hour < 12 ? 'AM' : 'PM') : '';
+    var label = hours + ':' + minutes + (period ? ' ' + period : '');
+    if (label !== lastClock) {
+      $('clock').innerHTML = clockFace(hours + minutes, period); $('clock').setAttribute('aria-label', label); lastClock = label;
     }
     var dateLabel = ('0' + date.getDate()).slice(-2) + '.' + ('0' + (date.getMonth() + 1)).slice(-2) + '. (' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()] + ')';
     if (dateLabel !== lastDate) { $('date').textContent = dateLabel; lastDate = dateLabel; }
@@ -942,6 +955,7 @@
   });
   document.addEventListener('webOSRelaunch', function () { if (mode === 'channel') backHome(); });
   try { darkMode = storage.getItem('wiios.theme') === 'dark'; } catch (ignore) {}
+  try { twelveHour = storage.getItem('wiios.clock') === '12'; } catch (ignore) {}
   $('stage').classList.toggle('dark-mode', darkMode);
   try { reduced = storage.getItem('wiios.motion') === 'reduced'; } catch (ignore) {}
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) reduced = true;

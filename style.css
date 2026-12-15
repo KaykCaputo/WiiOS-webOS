@@ -159,6 +159,7 @@ footer { position: absolute; left: 0; bottom: 0; width: 1280px; height: 190px; }
 .mode-switch:before { content: ''; display: block; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(#fff,#dce6ec); box-shadow: 0 1px 3px rgba(0,0,0,.4); transition: transform 160ms ease-out; }
 [aria-pressed=true] .mode-switch { background: #23bce8; }
 [aria-pressed=true] .mode-switch:before { transform: translateX(34px); }
+#clock-format { color: #166884; font-weight: bold; font-size: 20px; }
 
 #stage.dark-mode { background: #111820; color: #e3f0fa; }
 .dark-mode #home {
@@ -199,6 +200,7 @@ footer { position: absolute; left: 0; bottom: 0; width: 1280px; height: 190px; }
 .dark-mode .option, .dark-mode .pill { color: #f0f8ff; background: linear-gradient(#344b5f,#283b4e); border-color: #506c83; }
 .dark-mode .option small { color: #bdd1e2; }
 .dark-mode .option:disabled { opacity: .55; }
+.dark-mode #clock-format { color: #82e2ff; }
 .dark-mode .pill { border-color: #6db7d0; box-shadow: inset 0 0 0 2px #3d576d, 0 2px 3px rgba(0,0,0,.3); }
 .dark-mode .field input, .dark-mode .field select { background: #11202e; color: #eef8ff; border-color: #65859e; }
 .dark-mode .option:focus, .dark-mode .pill:focus, .dark-mode input:focus, .dark-mode select:focus { outline-color: #73dfff; border-color: #67bdd9; }

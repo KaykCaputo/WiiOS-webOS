@@ -6,7 +6,7 @@ A Wii-inspired launcher for LG webOS TVs, with customizable channels, applicatio
 
 **Minimum supported version:** webOS TV 4.0. WiiOS has been tested on a physical webOS 4.5 TV. App discovery and Home replacement depend on the firmware.
 
-Open **Wii Options** to toggle **Dark Mode**. WiiOS starts in light mode and remembers your choice.
+Open **Wii Options** to toggle **Dark Mode** or switch **Clock Format** between 12-hour and 24-hour time. WiiOS saves both preferences. The defaults are light mode and a 24-hour clock.
 
 If you plan to use [Home Chooser](#set-wiios-as-home-with-home-chooser), open it once **before installing WiiOS** so it can grant app catalog access.
 
