@@ -18,6 +18,7 @@ function app(options = {}) {
   const originalTimeout = w.setTimeout;
   w.setTimeout = (fn,ms) => {timeouts.push({fn,ms});return originalTimeout(fn,ms);};
   w.localStorage.setItem('wiios.stats.visible','off');
+  for (const [key,value] of Object.entries(options.preferences || {})) w.localStorage.setItem(key,value);
   if (options.stripRenderer) w.localStorage.setItem('wiios.renderer','strip');
   const channels = Array.from({length:48},(_,i)=>({id:'app.'+i,name:'App '+i,theme:'internet'}));
   w.localStorage.setItem(options.tv ? 'wiios.channels.v2' : 'wiios.preview.v2',JSON.stringify(channels));
@@ -322,6 +323,32 @@ test('a broken app image still falls back with a single delegated listener',()=>
   try {
     a.d.querySelector('#slot-0 .app-image').dispatchEvent(new a.w.Event('error'));
     assert.ok(a.d.querySelector('#slot-0 .art-generated'));
+  } finally {a.close();}
+});
+test('dark mode toggles in place and persists across launches',()=>{
+  const a=app({tv:true});
+  try {
+    const stage=a.d.getElementById('stage');
+    assert.equal(stage.classList.contains('dark-mode'),false);
+    a.key(83);
+    a.key(40);
+    const toggle=a.d.getElementById('dark-mode-choice');
+    assert.equal(a.d.activeElement,toggle);
+    assert.equal(toggle.getAttribute('aria-pressed'),'false');
+    toggle.click();
+    assert.equal(toggle.getAttribute('aria-pressed'),'true');
+    assert.equal(stage.classList.contains('dark-mode'),true);
+    assert.equal(a.d.activeElement,toggle);
+    const preferences={'wiios.theme':a.w.localStorage.getItem('wiios.theme')};
+    assert.equal(preferences['wiios.theme'],'dark');
+    const b=app({preferences});
+    try {
+      assert.ok(b.d.getElementById('stage').classList.contains('dark-mode'));
+      b.key(83);
+      b.d.getElementById('dark-mode-choice').click();
+      assert.equal(b.d.getElementById('stage').classList.contains('dark-mode'),false);
+      assert.equal(b.w.localStorage.getItem('wiios.theme'),'light');
+    } finally {b.close();}
   } finally {a.close();}
 });
 test('clock retains its SVG within the same minute',()=>{

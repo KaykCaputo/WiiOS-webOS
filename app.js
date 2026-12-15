@@ -24,7 +24,7 @@
   var thumbnailTimer = null, thumbnailBusy = false, thumbnailReady = null, thumbnailDraw = null, artScale = 1;
   var lastGridInput = 0, libraryTimer = null, lastRefresh = 0;
   var artworkTimer = null, pendingArtwork = false, pendingIcons = false, fetchingIcons = false;
-  var lastClock = '', lastDate = '';
+  var lastClock = '', lastDate = '', darkMode = false;
   var lastWidth = 0, lastHeight = 0;
   var footerControls = ['settings', 'audio-settings', 'apps'];
   function $(id) { return document.getElementById(id); }
@@ -627,9 +627,14 @@
     var container = $('footer-stats'); container.innerHTML = ''; container.hidden = !statsVisible;
     if (statsVisible) statsCleanup = window.WiiStats.mount(container, {isTV: TV.isTV, covered: !$('channel-screen').hidden});
   }
+  function saveDisplaySetting(key, value) {
+    try { storage.setItem(key, value); }
+    catch (error) { toast('Storage unavailable. This setting only applies to this session.'); }
+  }
   function settings() {
     var uiVersion = typeof window.WIIOS_VERSION === 'string' ? window.WIIOS_VERSION : 'development';
-    var markup = option('edit-choice', 'Edit Channel', channels[selected].name) + option('move-choice', 'Move Channel') +
+    var markup = '<button class="option display-choice" id="dark-mode-choice" aria-pressed="' + darkMode + '">Dark Mode<span class="mode-switch" aria-hidden="true"></span></button>' +
+      option('edit-choice', 'Edit Channel', channels[selected].name) + option('move-choice', 'Move Channel') +
       option('image-choice', 'Change Channel Image', 'Cycle through images from this TV') +
       option('library-choice', 'App Library') + option('ssap-choice', 'TV Pairing for App Catalog', window.WiiSSAP && window.WiiSSAP.configured() ? 'Connected to ' + window.WiiSSAP.address() : 'Optional pairing when Luna is restricted') + option('audio-choice', 'Music & Sounds') +
       option('motion-choice', 'Animations: ' + (reduced ? 'reduced' : 'enabled')) + option('remove-choice', 'Clear This Channel') +
@@ -637,8 +642,14 @@
     if (TV.isTV) {
       markup = option('home-chooser-choice', 'Use WiiOS as Home', 'Open Home Chooser to confirm') + markup;
     }
-    dialog('Wii Options', 'Customize your menu channels.', markup, '', null);
+    dialog('Wii Options', '', markup, '', null);
     if ($('home-chooser-choice')) $('home-chooser-choice').onclick = openHomeChooser;
+    $('dark-mode-choice').onclick = function () {
+      darkMode = !darkMode;
+      $('stage').classList.toggle('dark-mode', darkMode);
+      this.setAttribute('aria-pressed', String(darkMode));
+      saveDisplaySetting('wiios.theme', darkMode ? 'dark' : 'light');
+    };
     $('edit-choice').onclick = edit; $('move-choice').onclick = beginMove;
     $('image-choice').disabled = !channels[selected].id || !resolveAppImage(channels[selected].id) || !resolveAppImage(channels[selected].id).choices.length;
     $('image-choice').onclick = cycleChannelImage; $('library-choice').onclick = library; $('ssap-choice').onclick = ssapSettings; $('audio-choice').onclick = audioSettings;
@@ -811,7 +822,7 @@
   function clockFace(digits) {
     var segments = ['1111110', '0110000', '1101101', '1111001', '0110011', '1011011', '1011111', '1110000', '1111111', '1111011'];
     var shapes = ['7,1 33,1 38,5 33,9 7,9 2,5', '35,11 40,6 40,29 36,33 32,29 32,15', '36,35 40,39 40,62 35,67 32,62 32,39', '7,63 31,63 36,68 31,72 7,72 2,68', '1,39 5,35 9,39 9,62 5,67 1,62', '1,6 5,11 9,15 9,29 5,33 1,29', '8,32 32,32 36,36 32,40 8,40 4,36'];
-    var svg = '<svg viewBox="0 0 225 76" xmlns="http://www.w3.org/2000/svg"><g fill="#999c9c">';
+    var svg = '<svg viewBox="0 0 225 76" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor">';
     for (var i = 0; i < 4; i++) {
       svg += '<g transform="translate(' + (i * 48 + (i > 1 ? 22 : 0)) + ',0)">';
       for (var s = 0; s < 7; s++) if (segments[Number(digits[i])][s] === '1') svg += '<polygon points="' + shapes[s] + '"/>';
@@ -930,6 +941,8 @@
     if (!document.hidden) { clock(); clockTimer = setInterval(clock, 10000); queueArtwork(false, true); queuePageWarmup(); queueThumbnails(); }
   });
   document.addEventListener('webOSRelaunch', function () { if (mode === 'channel') backHome(); });
+  try { darkMode = storage.getItem('wiios.theme') === 'dark'; } catch (ignore) {}
+  $('stage').classList.toggle('dark-mode', darkMode);
   try { reduced = storage.getItem('wiios.motion') === 'reduced'; } catch (ignore) {}
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) reduced = true;
   $('stage').classList.toggle('reduced-motion', reduced);
