@@ -6,6 +6,8 @@ A Wii-inspired launcher for LG webOS TVs, with customizable channels, applicatio
 
 **Minimum supported version:** webOS TV 4.0. WiiOS has been tested on a physical webOS 4.5 TV. App discovery and Home replacement depend on the firmware.
 
+If you plan to use [Home Chooser](#set-wiios-as-home-with-home-chooser), open it once **before installing WiiOS** so it can grant app catalog access.
+
 ## Install from an IPK
 
 Use this method to run WiiOS as a regular app without root.
@@ -50,7 +52,11 @@ For the device-specific QML integration, see the [observed compatibility and rec
 
 ## Restore App Discovery and Artwork
 
-Open **Wii Options → App Library → Refresh Library**. Select an app to assign it to a channel or use **Add Missing Apps to Empty Channels**. WiiOS checks the TV helper and available app listing APIs, including Home Chooser when its catalog permission is available. If Luna is restricted, try **Wii Options → TV Pairing for App Catalog** and confirm the pairing on the TV. Previously discovered apps stay available during service outages.
+Open **Wii Options → App Library → Refresh Library**. Select an app to assign it to a channel or use **Add Missing Apps to Empty Channels**. Previously discovered apps stay available during service outages.
+
+With catalog permission, Home Chooser can supply the app list and icons without TV pairing or the TV helper. The published WiiOS 0.3.42 IPK lacks this permission. If you installed WiiOS first, open Home Chooser once, then install a WiiOS build that declares `org.webosbrew.homechooser.applications` and refresh the library.
+
+If Home Chooser is unavailable and Luna is restricted, try **Wii Options → TV Pairing for App Catalog** and confirm the pairing on the TV.
 
 After a direct IPK or Homebrew Channel installation, run this from a computer with authorized root SSH to activate the bundled helper:
 

@@ -57,7 +57,7 @@ class PackageTest(unittest.TestCase):
                     self.assertEqual(archive.extractfile(prefix + name).read(), paths[0].read_bytes())
                 app = json.load(archive.extractfile(prefix + 'appinfo.json'))
                 self.assertEqual(app['appCategory'], ['home'])
-                self.assertNotIn('requiredPermissions', app)
+                self.assertEqual(app['requiredPermissions'], ['org.webosbrew.homechooser.applications'])
                 self.assertEqual(app['version'], json.loads((ROOT / 'appinfo.json').read_text())['version'])
                 self.assertFalse(any('/assets/apps/' in item for item in names))
 
