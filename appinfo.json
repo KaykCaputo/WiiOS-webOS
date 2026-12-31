@@ -6,6 +6,7 @@
   "main": "index.html",
   "title": "WiiOS",
   "icon": "icon.png",
+  "iconColor": "#f9f9f9",
   "resolution": "1280x720",
   "transparent": false,
   "appCategory": ["home"],
